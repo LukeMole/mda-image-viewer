@@ -3,23 +3,25 @@ import time
 import math
 import rp2
 
-@rp2.asm_pio(set_init=(rp2.PIO.OUT_LOW, rp2.PIO.OUT_HIGH))
-def v_sync_h_sync():
-    pull()                  # once, blocks until Python sends the count
-    mov(y, osr)             # keep it safe in Y
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def h_sync():
+    pull()
+    mov(y, osr)
     wrap_target()
-    nop() [6]
-    mov(x, y)               # reload the counter every line
-    set(pins, 0b10)
-    nop() [28]
-    set(pins, 0b00)
-    nop() [16]
+    nop() [4]
+    mov(x, y)
+    set(pins, 1)        # pulse high
+    nop() [29]
+    nop() [29]
+    nop() [29]
+    nop() [29]
+    nop() [13]
+    set(pins, 0)        # pulse low
+    nop() [17]
     label("loop")
     jmp(x_dec, "loop")
     wrap()
-    
 
-sm_sync = rp2.StateMachine(0, v_sync_h_sync, freq=16257000, set_base=Pin(2))
-
+sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_sync.active(1)
-sm_sync.put(129)
+sm_sync.put(718)
