@@ -8,8 +8,10 @@ def h_sync():
     pull()
     mov(y, osr)
     wrap_target()
-    nop() [4]
+    nop() [8]
     mov(x, y)
+    label("loop")
+    jmp(x_dec, "loop")
     set(pins, 1)        # pulse high
     nop() [29]
     nop() [29]
@@ -18,10 +20,8 @@ def h_sync():
     nop() [13]
     set(pins, 0)        # pulse low
     nop() [17]
-    label("loop")
-    jmp(x_dec, "loop")
     wrap()
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_sync.active(1)
-sm_sync.put(718)
+sm_sync.put(719)
