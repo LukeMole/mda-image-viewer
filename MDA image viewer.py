@@ -21,7 +21,29 @@ def h_sync():
     set(pins, 0)        # pulse low
     nop() [17]			#wait 18 clock cycles
     wrap() #doesnt consume a clock cycle
+    
+    
+@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH)
+def v_sync(): 
+    pull() #pull the sync delay into the osr register
+    mov(y, osr) #shift it to the y register
+    wrap_target() #start of infinite loop, doesnt consume a clock cycle
+    mov(x, y) #Front porch
+    label("loop") #doesnt consume a clock cycle
+    jmp(x_dec, "loop") #loop until zero (308698) times
+    set(pins, 0) [15]
+    set(pins, 1) [1]
+    wrap() #doesnt consume a clock cycle
+    
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
-sm_sync.active(1)
+sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
+
+
 sm_sync.put(719)
+sm_vsync.put(349)
+
+PIO0_CTRL = 0x50200000 #starting memory address of PIO0
+PIO1_CTRL = 0x50300000 #next sequential memory address
+
+machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
