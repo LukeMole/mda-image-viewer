@@ -1,15 +1,58 @@
 import cv2
 import os
 import time
+import codecs
+
+def find_hex_value(number):
+    hex_number = ""
+    count1 = 0
+
+    count1 += pow(2, 0) * int(number[0])
+    count1 += pow(2, 1) * int(number[1])
+    count1 += pow(2, 2) * int(number[2])
+    count1 += pow(2, 3) * int(number[3])
+
+    if(count1 >= 10):
+        if count1 == 10:
+            hex_number += "A"
+        elif count1 == 11:
+            hex_number += "B"
+        elif count1 == 12:
+            hex_number += "C"
+        elif count1 == 13:
+            hex_number += "D"
+        elif count1 == 14:
+            hex_number += "E"
+        elif count1 == 15:
+            hex_number += "F"
+
+    else:
+        hex_number += str(count1)
+
+    return hex_number
+
+def convert_to_hex(number):
+    number = number[::-1]
+
+    hex_number = ""
+    hex1 = number[0:4]
+    hex2 = number[4:8]
+
+    hex_number = f"{find_hex_value(hex2)}{find_hex_value(hex1)}"
+
+    return hex_number
+
+    
 
 def create_image_arr(img_array):
     #goes through every row in the grayscale image and assigns ASCII characters based on brightness
     video = []
     intensity = []
-    ascii_frame = ''
+    video_hex = b''
+    intensity_hex = b''
     count = 0
-    intense_bits = "0b"
-    video_bits = "0b"
+    intense_bits = ""
+    video_bits = ""
 
     for row in img_array:
         ascii_row = ''
@@ -34,27 +77,29 @@ def create_image_arr(img_array):
                 video.append(video_bits)
                 intensity.append(intense_bits)
                 count = 0
-                intense_bits = "0b"
-                video_bits = "0b"
-    
-    with open("arrays.csv", "w") as file:
-        video_string = "video = bytearray(["
-        intensity_string = "intensity = bytearray(["
-        for video_bits in video:
-            video_string += f"{video_bits},"
-            
-        for intensity_bits in intensity:
-            intensity_string += f"{intensity_bits},"
+                intense_bits = ""
+                video_bits = ""
 
-        video_string += "])\n"
-        intensity_string += "])\n"
 
-        video_string = video_string.replace(",])", "])")
-        intensity_string = intensity_string.replace(",])", "])")
+    for byte in video:
+        hex_byte = convert_to_hex(byte)
         
+        video_hex += bytes.fromhex(hex_byte)
 
-        file.write(video_string)
-        file.write(intensity_string)
+    for byte in intensity:
+        hex_byte = convert_to_hex(byte)
+        intensity_hex += bytes.fromhex(hex_byte)
+
+    byte_video = video_hex
+    with open("video_bits.bin", "wb") as file:
+        file.write(video_hex)
+
+    with open("intensity_bits.bin", "wb") as file:
+        file.write(intensity_hex)
+
+    print(len(video))
+    
+    
 
         
 
@@ -71,6 +116,6 @@ def convert_image_to_arrays(image_name):
 
 
 if __name__ == "__main__":
-    convert_image_to_arrays("owl.png")
+    convert_image_to_arrays("harold.JPG")
 
     
