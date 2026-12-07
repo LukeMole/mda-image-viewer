@@ -19,7 +19,7 @@ def h_sync():
     nop() [29]
     nop() [13]			#wait 135 cycles (1+30+30+30+30+14)
     set(pins, 0)        # pulse low
-    nop() [17]			#wait 18 clock cycles
+    nop() [16]			#wait 18 clock cycles
     wrap() #doesnt consume a clock cycle
     
     
