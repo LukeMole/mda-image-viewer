@@ -36,7 +36,7 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
 def video():
     pull()
     mov(y, osr)
@@ -53,7 +53,14 @@ def video():
     mov(x, y)
     label("loop_pixel") 
     pull()
-    out(pins, 32)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
+    out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
     set(pins, 0)
@@ -80,12 +87,9 @@ with open("intensity_bits.bin","rb") as file:
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000, out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=16257000*8, set_base=Pin(4), out_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
-import rp2
-from machine import mem32
-import uctypes
 
 sm_video.active(1)
 sm_sync.put(719)
@@ -102,12 +106,12 @@ sm_video.active(1)
 
 dma_video = rp2.DMA()
 
-ctrl_video = dma_video.pack_ctrl(size=2, inc_write=False, treq_sel=8)
+ctrl_video = dma_video.pack_ctrl(size=0, inc_write=False, treq_sel=8)
 
 dma_video.config(
     read=video_data,
     write=sm_video,
-    count=len(video_data),
+    count=252000,
     ctrl=ctrl_video,
     trigger=True
 )
