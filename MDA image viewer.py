@@ -36,12 +36,11 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
 def video():
     
     pull()
     wrap_target()
-    
     #set(pins, 0)
 
     #set(pins, 1) [30]
