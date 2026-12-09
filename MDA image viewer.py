@@ -42,11 +42,11 @@ def video():
     mov(y, osr)
     wrap_target()
     
-    set(x, 21)
-    label("loop_front")
-    nop() [29]
-    nop() [8]
-    jmp(x_dec, "loop_front")
+    #set(x, 21)
+    #label("loop_front")
+    #nop() [29]
+    #nop() [8]
+    #jmp(x_dec, "loop_front")
     #set(pins, 0)
     #set(pins, 1) [30]
 
@@ -60,7 +60,7 @@ def video():
     out(pins, 1)
     out(pins, 1)
     out(pins, 1)
-    out(pins, 1)
+    #out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
     set(pins, 0)
@@ -87,7 +87,7 @@ with open("intensity_bits.bin","rb") as file:
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000*8, set_base=Pin(4), out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=16257000*9, set_base=Pin(4), out_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
 
