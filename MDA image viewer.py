@@ -36,20 +36,19 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, autopull=True, pull_thresh=8)
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
 def video():
     
     pull()
     wrap_target()
     
     #set(pins, 0)
-    set(x, 21)
-    label("loop_front")
-    nop() [29]
-    nop() [8]
-    jmp(x_dec, "loop_front")
+
     #set(pins, 1) [30]
-    out(pins, 3100)
+    #pull()
+    out(pins, 1)
+    nop() [30]
+    
     #set(pins, 0) [30]
     
     wrap()
@@ -69,23 +68,29 @@ intensity_data = bytearray(intensity_size)
 #with open("video_bits.bin","rb") as file:
 #    file.readinto(video_data)
     
-with open("intensity_bits.bin","rb") as file:
-    file.readinto(intensity_data)
+#with open("intensity_bits.bin","rb") as file:
+#    file.readinto(intensity_data)
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000, set_base=Pin(4), out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=10000, out_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
+import rp2
+from machine import mem32
+import uctypes
+
+sm_video.active(1)
 sm_sync.put(719)
 sm_vsync.put(349)
-sm_video.put(video_data)
+
 
 PIO0_CTRL = 0x50200000 #starting memory address of PIO0
 PIO1_CTRL = 0x50300000 #next sequential memory address
 
 machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
 
+sm_video.put(video_data)
 sm_video.active(1)
 
 
