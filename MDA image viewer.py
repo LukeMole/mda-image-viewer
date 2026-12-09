@@ -56,7 +56,7 @@ def video():
     out(pins, 32)
     
     jmp(x_dec, "loop_pixel")
-    #set(pins, 0) [30]
+    set(pins, 0)
     
     wrap()
     
