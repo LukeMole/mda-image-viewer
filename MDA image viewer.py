@@ -36,7 +36,7 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, autopull=True, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8)
 def video():
     nop() [1]
     wrap_target()
@@ -47,10 +47,14 @@ def video():
     nop() [8]
     jmp(x_dec, "loop_front")
     #set(pins, 0)
-
     #set(pins, 1) [30]
-    #pull()
-    out(pins, 1)
+    pull()
+    mov(x, osr)
+    label("loop_pixel") 
+    pull()
+    out(pins, 32)
+    
+    jmp(x_dec, "loop_pixel")
     #set(pins, 0) [30]
     
     wrap()
@@ -92,7 +96,10 @@ PIO1_CTRL = 0x50300000 #next sequential memory address
 
 machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
 
-sm_video.put(video_data)
+
 sm_video.active(1)
 
+while True:
+    sm_video.put(2874)
+    sm_video.put(video_data)
 
