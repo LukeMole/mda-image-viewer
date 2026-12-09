@@ -2,6 +2,7 @@ from machine import Pin, PWM
 import time
 import math
 import rp2
+import os
 
 @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
 def h_sync():
@@ -35,6 +36,22 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
     
+
+video_path = "video_bits.bin"
+intensity_path = "intensity_bits.bin"
+
+video_size = os.stat(video_path)[6]
+intensity_size = os.stat(intensity_path)[6]
+
+video_data = bytearray(video_size)
+intensity_data = bytearray(intensity_size)
+
+with open("video_bits.bin","rb") as file:
+    file.readinto(video_data)
+    
+with open("intensity_bits.bin","rb") as file:
+    file.readinto(intensity_data)
+
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
