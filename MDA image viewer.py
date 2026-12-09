@@ -99,7 +99,19 @@ machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machin
 
 sm_video.active(1)
 
-while True:
-    sm_video.put(2874)
-    sm_video.put(video_data)
+dma_video = rp2.DMA()
+
+ctrl_video = dma_video.pack_ctrl(size=2, inc_write=False, treq_sel=8)
+
+dma_video.config(
+    read=video_data,
+    write=sm_video,
+    count=len(video_data),
+    ctrl=ctrl_video,
+    trigger=True
+)
+
+sm_video.put(2874)
+dma_video.active(1)
+#sm_video.put(video_data)
 
