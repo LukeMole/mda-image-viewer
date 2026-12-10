@@ -54,13 +54,7 @@ def video():
     label("loop_pixel") 
     pull()
     out(pins, 1)
-    out(pins, 1)
-    out(pins, 1)
-    out(pins, 1)
-    out(pins, 1)
-    out(pins, 1)
-    out(pins, 1)
-    #out(pins, 1)
+
     
     jmp(x_dec, "loop_pixel")
     set(pins, 0)
@@ -87,7 +81,7 @@ with open("intensity_bits.bin","rb") as file:
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000*9, set_base=Pin(4), out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=16257000*3, set_base=Pin(4), out_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
 
@@ -101,7 +95,7 @@ PIO1_CTRL = 0x50300000 #next sequential memory address
 
 machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
 
-sm_video.put(2874)
+sm_video.put(252000)
 sm_video.active(1)
 
 dma_video = rp2.DMA()
