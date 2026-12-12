@@ -38,7 +38,7 @@ def v_sync():
 
 @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8, autopull=True)
 def video():
-    #pull()
+    pull()
     mov(y, osr)
     wrap_target()
     
