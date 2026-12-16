@@ -63,31 +63,13 @@ def video():
     jmp(x_dec, "loop_pixel")
     
     set(pins, 0)
-    
-    set(y,1)
-    
-    nop() [5]
-    label("outer_back_sync_loop")
-    set(x, 29)
+    set(y, 24)
+    label("outer")
+    set(x, 29) [8]
     label("back_and_sync_loop")
     nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    nop() [31]
-    jmp(x_dec, "back_and_sync_loop") [16]
-    jmp(y_dec, "outer_back_sync_loop")
+    jmp(x_dec, "back_and_sync_loop") [9]
+    jmp(y_dec, "outer")
     wrap()
     
 #@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH)
