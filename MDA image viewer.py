@@ -42,25 +42,33 @@ def v_sync():
 @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, autopull=True, pull_thresh=8)
 def video():
     pull()
-    mov(y, osr)
+    mov(isr, osr)
     wrap_target()
     #set(pins, 0)
     #set(pins, 1) [30]
     
-    set(x,15)
+    set(y, 1)
+    label("outer")
+    set(x, 15) [15]
     label("front_porch")
-    nop() [30]
-    jmp(x_dec, "front_porch") [23]
+    nop() [31]
+    nop() [20]
+    jmp(x_dec, "front_porch")
+    jmp(y_dec, "outer")
 
-    mov(x, y)
+    mov(x, isr)
     label("loop_pixel") 
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
     
     set(pins, 0)
+    
+    set(y,1)
+    
+    nop() [5]
+    label("outer_back_sync_loop")
     set(x, 29)
-    nop() [3]
     label("back_and_sync_loop")
     nop() [31]
     nop() [31]
@@ -79,7 +87,7 @@ def video():
     nop() [31]
     nop() [31]
     jmp(x_dec, "back_and_sync_loop") [16]
-    
+    jmp(y_dec, "outer_back_sync_loop")
     wrap()
     
 #@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH)
@@ -103,7 +111,7 @@ with open("intensity_bits.bin","rb") as file:
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
 
