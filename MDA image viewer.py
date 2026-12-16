@@ -3,6 +3,9 @@ import time
 import math
 import rp2
 import os
+from time import sleep
+import uctypes
+import array
 
 @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
 def h_sync():
@@ -71,6 +74,7 @@ intensity_size = os.stat(intensity_path)[6]
 
 video_data = bytearray(video_size)
 intensity_data = bytearray(intensity_size)
+video_addr_ptr = array.array("I", [uctypes.addressof(video_data)])
 
 with open("video_bits.bin","rb") as file:
     file.readinto(video_data)
@@ -101,8 +105,15 @@ sm_video.put(2874)
 sm_video.active(1)
 
 dma_video = rp2.DMA()
+dma_video_ctrl = rp2.DMA()
 
-ctrl_video = dma_video.pack_ctrl(size=2, inc_write=False, treq_sel=8)
+ctrl_video = dma_video.pack_ctrl(
+    size=0,
+    inc_read = True,
+    inc_write=False,
+    treq_sel=8,
+    chain_to = dma_video_ctrl.channel
+    )
 
 dma_video.config(
     read=video_data,
@@ -112,7 +123,16 @@ dma_video.config(
     trigger=True
 )
 
+ctrl_ctrl_video = dma_video_ctrl.pack_ctrl(size=2, inc_write=False, inc_read=False, chain_to=dma_video_ctrl.channel)
 
-dma_video.active(1)
+dma_video_ctrl.config(
+    read=video_addr_ptr,
+    write=dma_video.registers[15:16],
+    count=1,
+    ctrl=ctrl_ctrl_video
+    )
+
+
+dma_video_ctrl.active(1)
 #sm_video.put(video_data)
 
