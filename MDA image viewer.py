@@ -46,6 +46,11 @@ def video():
     wrap_target()
     #set(pins, 0)
     #set(pins, 1) [30]
+    
+    set(x,15)
+    label("front_porch")
+    nop() [30]
+    jmp(x_dec, "front_porch") [23]
 
     mov(x, y)
     label("loop_pixel") 
