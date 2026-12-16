@@ -130,7 +130,7 @@ with open("intensity_bits.bin","rb") as file:
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
 sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
-sm_intensity = rp2.StateMachine(4, video, freq=1627000*2, set_base=Pin(5), out_base=Pin(5))
+sm_intensity = rp2.StateMachine(5, video, freq=1627000*2, set_base=Pin(5), out_base=Pin(5))
 
 
 
@@ -190,7 +190,7 @@ ctrl_intensity = dma_intensity.pack_ctrl(
 
 dma_intensity.config(
     read=intensity_data,
-    write=sm_video,
+    write=sm_intensity,
     count=31500,
     ctrl=ctrl_intensity,
     trigger=True
@@ -204,6 +204,7 @@ dma_intensity_ctrl.config(
     count=1,
     ctrl=ctrl_ctrl_intensity
     )
+sm_intensity.put(252000)
 sm_intensity.active(1)
 dma_video_ctrl.active(1)
 dma_intensity_ctrl.active(1)
