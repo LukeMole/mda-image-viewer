@@ -64,12 +64,47 @@ def video():
     
     set(pins, 0)
     set(y, 24)
-    label("outer")
+    label("outer_sync_back")
     set(x, 29) [8]
     label("back_and_sync_loop")
     nop() [31]
     jmp(x_dec, "back_and_sync_loop") [9]
+    jmp(y_dec, "outer_sync_back")
+    wrap()
+    
+    
+    
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, autopull=True, pull_thresh=8)
+def intensity():
+    pull()
+    mov(isr, osr)
+    wrap_target()
+    #set(pins, 0)
+    #set(pins, 1) [30]
+    
+    set(y, 1)
+    label("outer")
+    set(x, 15) [15]
+    label("front_porch")
+    nop() [31]
+    nop() [20]
+    jmp(x_dec, "front_porch")
     jmp(y_dec, "outer")
+
+    mov(x, isr)
+    label("loop_pixel") 
+    out(pins, 1)
+    
+    jmp(x_dec, "loop_pixel")
+    
+    set(pins, 0)
+    set(y, 24)
+    label("outer_sync_back")
+    set(x, 29) [8]
+    label("back_and_sync_loop")
+    nop() [31]
+    jmp(x_dec, "back_and_sync_loop") [9]
+    jmp(y_dec, "outer_sync_back")
     wrap()
     
 #@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH)
@@ -84,6 +119,7 @@ intensity_size = os.stat(intensity_path)[6]
 video_data = bytearray(video_size)
 intensity_data = bytearray(intensity_size)
 video_addr_ptr = array.array("I", [uctypes.addressof(video_data)])
+intensity_addr_ptr = array.array("I", [uctypes.addressof(intensity_data)])
 
 with open("video_bits.bin","rb") as file:
     file.readinto(video_data)
@@ -94,12 +130,13 @@ with open("intensity_bits.bin","rb") as file:
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
 sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
-#sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
+sm_intensity = rp2.StateMachine(4, video, freq=1627000*2, set_base=Pin(5), out_base=Pin(5))
 
 
-sm_video.active(1)
+
 sm_sync.put(719)
 sm_vsync.put(349)
+
 
 
 PIO0_CTRL = 0x50200000 #starting memory address of PIO0
@@ -109,6 +146,7 @@ machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machin
 
 sm_video.put(252000)
 sm_video.active(1)
+
 
 dma_video = rp2.DMA()
 dma_video_ctrl = rp2.DMA()
@@ -138,8 +176,37 @@ dma_video_ctrl.config(
     ctrl=ctrl_ctrl_video
     )
 
+##Intensity DMA
+dma_intensity = rp2.DMA()
+dma_intensity_ctrl = rp2.DMA()
 
+ctrl_intensity = dma_intensity.pack_ctrl(
+    size=0,
+    inc_read = True,
+    inc_write=False,
+    treq_sel=8,
+    chain_to = dma_intensity_ctrl.channel
+    )
+
+dma_intensity.config(
+    read=intensity_data,
+    write=sm_video,
+    count=31500,
+    ctrl=ctrl_intensity,
+    trigger=True
+)
+
+ctrl_ctrl_intensity = dma_intensity_ctrl.pack_ctrl(size=2, inc_write=False, inc_read=False, chain_to=dma_intensity_ctrl.channel)
+
+dma_intensity_ctrl.config(
+    read=intensity_addr_ptr,
+    write=dma_intensity.registers[15:16],
+    count=1,
+    ctrl=ctrl_ctrl_intensity
+    )
+sm_intensity.active(1)
 dma_video_ctrl.active(1)
+dma_intensity_ctrl.active(1)
 #sm_video.put(video_data)
 
 
