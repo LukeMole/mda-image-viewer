@@ -137,17 +137,24 @@ sm_intensity = rp2.StateMachine(8, intensity, freq=16257000*2, set_base=Pin(5), 
 sm_sync.put(719)
 sm_vsync.put(349)
 
-
-
-PIO0_CTRL = 0x50200000 #starting memory address of PIO0
-PIO1_CTRL = 0x50300000 #next sequential memory address
-
-machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
+sm_sync.active(0)
+sm_vsync.active(0)
 
 sm_video.put(252000)
-sm_video.active(1)
+sm_video.active(0)
 sm_intensity.put(252000)
-sm_intensity.active(1)
+sm_intensity.active(0)
+
+mem32[PIO0_BASE] = (
+    (1 << 0)  |  # Enable PIO 0, SM 0
+    (1 << 1)  |  # Enable PIO 0, SM 1
+    (1 << 8)  |  # Restart clock divider for PIO 0, SM 0
+    (1 << 9)  |  # Restart clock divider for PIO 0, SM 1
+    (1 << 16) |  # Select PIO 1, SM 0 (NEXT_PIO_MASK bit 0)
+    (1 << 20) |  # Select PIO 2, SM 0 (PREV_PIO_MASK bit 0)
+    (1 << 24) |  # Enable selected SMs on PIO 1 & PIO 2 (NEXTPREV_SM_ENABLE)
+    (1 << 26)    # Restart clock dividers on PIO 1 & PIO 2 (NEXTPREV_CLKDIV_RESTART)
+)
 
 
 dma_video = rp2.DMA()
