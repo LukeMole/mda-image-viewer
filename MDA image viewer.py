@@ -57,7 +57,28 @@ def video():
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
+    
     set(pins, 0)
+    set(x, 29)
+    nop() [3]
+    label("back_and_sync_loop")
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    nop() [31]
+    jmp(x_dec, "back_and_sync_loop") [16]
     
     wrap()
     
