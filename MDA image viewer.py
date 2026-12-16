@@ -130,7 +130,7 @@ with open("intensity_bits.bin","rb") as file:
 
 PIO0_BASE = 0x50200000
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
-sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=P in(2))  # vsync pin
+sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=P  in(2))  # vsync pin
 sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
 sm_intensity = rp2.StateMachine(8, intensity, freq=16257000*2, set_base=Pin(5), out_base=Pin(5))
 
