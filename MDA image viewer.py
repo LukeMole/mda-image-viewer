@@ -39,24 +39,25 @@ def v_sync():
     set(pins, 1) [1]
     wrap() #doesnt consume a clock cycle
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, pull_thresh=8, autopull=True)
 def video():
     pull()
     mov(y, osr)
     wrap_target()
     
-    set(x, 21)
-    label("loop_front")
-    nop() [29]
-    nop() [8]
-    jmp(x_dec, "loop_front")
+    #set(x, 21)
+    #label("loop_front")
+    #nop() [29]
+    #nop() [8]
+    #jmp(x_dec, "loop_front")
     #set(pins, 0)
     #set(pins, 1) [30]
 
     mov(x, y)
     label("loop_pixel") 
-    pull()
-    out(pins, 32)
+    #pull()
+    out(pins, 1)
+
     
     jmp(x_dec, "loop_pixel")
     set(pins, 0)
@@ -84,12 +85,9 @@ with open("intensity_bits.bin","rb") as file:
 
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=Pin(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000, out_base=Pin(4))
+sm_video = rp2.StateMachine(4, video, freq=16257000*2, set_base=Pin(4), out_base=Pin(4))
 #sm_intensity = rp2.StateMachine(5, intensity, freq=16257000, set_base=Pin(5))
 
-import rp2
-from machine import mem32
-import uctypes
 
 sm_video.active(1)
 sm_sync.put(719)
@@ -101,24 +99,18 @@ PIO1_CTRL = 0x50300000 #next sequential memory address
 
 machine.mem32[PIO0_CTRL] |= 0b0011 # setting bits 1 and 2 to 1 sets state machine 1 and 2 to enabled at the same time. #if i use a 3rd 1 it would activate SM2 aswell
 
-sm_video.put(2874)
+sm_video.put(252000)
 sm_video.active(1)
 
 dma_video = rp2.DMA()
 dma_video_ctrl = rp2.DMA()
 
-ctrl_video = dma_video.pack_ctrl(
-    size=0,
-    inc_read = True,
-    inc_write=False,
-    treq_sel=8,
-    chain_to = dma_video_ctrl.channel
-    )
+ctrl_video = dma_video.pack_ctrl(size=2, inc_write=False, treq_sel=8)
 
 dma_video.config(
     read=video_data,
     write=sm_video,
-    count=len(video_data),
+    count=31500,
     ctrl=ctrl_video,
     trigger=True
 )
