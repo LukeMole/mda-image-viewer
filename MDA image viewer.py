@@ -47,30 +47,15 @@ def video():
     wrap_target()
     #set(pins, 0)
     #set(pins, 1) [30]
-    
-    set(y, 1)
-    label("outer")
-    set(x, 15) [15]
-    label("front_porch")
-    nop() [31]
-    nop() [20]
-    jmp(x_dec, "front_porch")
-    jmp(y_dec, "outer")
 
     mov(x, isr)
     label("loop_pixel") 
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
+    pull() [3]
     
-    set(pins, 0)
-    set(y, 24)
-    label("outer_sync_back")
-    set(x, 29) [8]
-    label("back_and_sync_loop")
-    nop() [31]
-    jmp(x_dec, "back_and_sync_loop") [9]
-    jmp(y_dec, "outer_sync_back")
+    
     wrap()
     
     
@@ -82,30 +67,15 @@ def intensity():
     wrap_target()
     #set(pins, 0)
     #set(pins, 1) [30]
-    
-    set(y, 1)
-    label("outer")
-    set(x, 15) [15]
-    label("front_porch")
-    nop() [31]
-    nop() [20]
-    jmp(x_dec, "front_porch")
-    jmp(y_dec, "outer")
 
     mov(x, isr)
     label("loop_pixel") 
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
+    pull() [3]
     
-    set(pins, 0)
-    set(y, 24)
-    label("outer_sync_back")
-    set(x, 29) [8]
-    label("back_and_sync_loop")
-    nop() [31]
-    jmp(x_dec, "back_and_sync_loop") [9]
-    jmp(y_dec, "outer_sync_back")
+    
     wrap()
     
 #@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH)
@@ -142,9 +112,9 @@ sm_vsync.put(349)
 sm_sync.active(0)
 sm_vsync.active(0)
 
-sm_video.put(252000)
+sm_video.put(325456)
 sm_video.active(0)
-sm_intensity.put(252000)
+sm_intensity.put(325456)
 sm_intensity.active(0)
 
 mem32[PIO0_BASE] = (
@@ -173,7 +143,7 @@ ctrl_video = dma_video.pack_ctrl(
 dma_video.config(
     read=video_data,
     write=sm_video,
-    count=31500,
+    count=40682,
     ctrl=ctrl_video,
     trigger=True
 )
@@ -202,7 +172,7 @@ ctrl_intensity = dma_intensity.pack_ctrl(
 dma_intensity.config(
     read=intensity_data,
     write=sm_intensity,
-    count=31500,
+    count=40682,
     ctrl=ctrl_intensity,
     trigger=True
 )

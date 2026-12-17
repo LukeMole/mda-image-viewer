@@ -167,6 +167,6 @@ def convert_image_to_arrays(image_name):
 
 
 if __name__ == "__main__":
-    convert_image_to_arrays("testimg.png")
+    convert_image_to_arrays("harold.JPG")
 
     
