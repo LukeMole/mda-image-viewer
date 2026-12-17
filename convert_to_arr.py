@@ -73,24 +73,75 @@ def create_image_arr(img_array):
                 video_bits += "0"
                 intense_bits += "0"
 
-            if(count >= 8):
-                video.append(video_bits)
-                intensity.append(intense_bits)
+            if(count > 719):
+                sync_bits_video = '000000000' + video_bits
+                sync_bits_intensity = '000000000' + intense_bits
+                for i in range(153):
+                    sync_bits_video += '0'
+                    sync_bits_intensity += '0'
+                video.append(sync_bits_video)
+                intensity.append(sync_bits_intensity)
                 count = 0
                 intense_bits = ""
                 video_bits = ""
 
 
-    for byte in video:
-        hex_byte = convert_to_hex(byte)
-        
-        video_hex += bytes.fromhex(hex_byte)
 
-    for byte in intensity:
-        hex_byte = convert_to_hex(byte)
-        intensity_hex += bytes.fromhex(hex_byte)
 
-    byte_video = video_hex
+    v_porch = ""
+    for i in range(882):
+        v_porch += "0"
+
+    new_signal_video = v_porch
+    new_signal_intensity = v_porch
+
+    for item in video:
+        new_signal_video += item
+
+    for item in intensity:
+        new_signal_intensity += item
+
+    for i in range(18):
+        new_signal_video += v_porch
+        new_signal_intensity += v_porch
+
+    new_signal_video = new_signal_video[:-2] #remove 2 bits
+    new_signal_intensity = new_signal_intensity[:-2] #remove 2 bits
+
+    new_video_bytes = []
+    video_byte = ""
+    count = 0
+    for video_char in new_signal_video:
+        count += 1
+        video_byte += video_char
+
+        if (count == 8):
+            new_video_bytes.append(video_byte)
+            count = 0
+            video_byte = ""
+
+    new_intensity_bytes = []
+    intensity_byte = []
+    count = 0
+    for intensity_char in new_signal_intensity:
+        count += 1
+        intensity_byte += intensity_char
+
+        if (count == 8):
+            new_intensity_bytes.append(intensity_byte)
+            count = 0
+            intensity_byte = ""   
+
+    print(len(new_video_bytes))
+
+    print(len(new_signal_video))
+
+    for byte in new_video_bytes:
+        video_hex += bytes.fromhex(convert_to_hex(byte))
+
+    for byte in new_intensity_bytes:
+        intensity_hex += bytes.fromhex(convert_to_hex(byte))
+
     with open("video_bits.bin", "wb") as file:
         file.write(video_hex)
 
@@ -116,6 +167,6 @@ def convert_image_to_arrays(image_name):
 
 
 if __name__ == "__main__":
-    convert_image_to_arrays("harold.JPG")
+    convert_image_to_arrays("testimg.png")
 
     
