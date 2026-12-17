@@ -17,8 +17,7 @@ def h_sync():
     mov(x, y) #moving the contents (delay) into the x register from the y register
     label("loop") #doesnt consume a clock cycle
     jmp(x_dec, "loop") #loop until zero (720) times
-    set(pins, 1)        # pulse high
-    nop() [29]
+    set(pins, 1) [30]       # pulse high
     nop() [29]
     nop() [29]
     nop() [29]
@@ -43,17 +42,17 @@ def v_sync():
 @rp2.asm_pio(set_init=rp2.PIO.OUT_LOW, out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_RIGHT, autopull=True, pull_thresh=8)
 def video():
     pull()
-    mov(isr, osr)
+    mov(y, osr)
     wrap_target()
     #set(pins, 0)
     #set(pins, 1) [30]
 
-    mov(x, isr)
+    mov(x, y)
     label("loop_pixel") 
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
-    pull() [3]
+    #pull() [3]
     
     
     wrap()
@@ -73,7 +72,7 @@ def intensity():
     out(pins, 1)
     
     jmp(x_dec, "loop_pixel")
-    pull() [3]
+    #pull() [3]
     
     
     wrap()
@@ -98,11 +97,11 @@ with open("video_bits.bin","rb") as file:
 with open("intensity_bits.bin","rb") as file:
     file.readinto(intensity_data)
 
-PIO0_BASE = 0x50200000
+PIO0_CTRL = 0x50200000
 sm_sync = rp2.StateMachine(0, h_sync, freq=16257000, set_base=Pin(3))  # hsync pin
 sm_vsync = rp2.StateMachine(1, v_sync, freq=18432, set_base=(2))  # vsync pin
-sm_video = rp2.StateMachine(4, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
-sm_intensity = rp2.StateMachine(8, intensity, freq=16257000*2, set_base=Pin(5), out_base=Pin(5))
+sm_video = rp2.StateMachine(2, video, freq=16257000*2, out_base=Pin(4), set_base=Pin(4))
+sm_intensity = rp2.StateMachine(3, intensity, freq=16257000*2, set_base=Pin(5), out_base=Pin(5))
 
 
 
@@ -117,17 +116,7 @@ sm_video.active(0)
 sm_intensity.put(325456)
 sm_intensity.active(0)
 
-mem32[PIO0_BASE] = (
-    (1 << 0)  |  # Enable PIO 0, SM 0
-    (1 << 1)  |  # Enable PIO 0, SM 1
-    (1 << 8)  |  # Restart clock divider for PIO 0, SM 0
-    (1 << 9)  |  # Restart clock divider for PIO 0, SM 1
-    (1 << 16) |  # Select PIO 1, SM 0 (NEXT_PIO_MASK bit 0)
-    (1 << 20) |  # Select PIO 2, SM 0 (PREV_PIO_MASK bit 0)
-    (1 << 24) |  # Enable selected SMs on PIO 1 & PIO 2 (NEXTPREV_SM_ENABLE)
-    (1 << 26)    # Restart clock dividers on PIO 1 & PIO 2 (NEXTPREV_CLKDIV_RESTART)
-)
-
+machine.mem32[PIO0_CTRL] |= 0b0111
 
 dma_video = rp2.DMA()
 dma_video_ctrl = rp2.DMA()
@@ -136,7 +125,7 @@ ctrl_video = dma_video.pack_ctrl(
     size=0,
     inc_read = True,
     inc_write=False,
-    treq_sel=8,
+    treq_sel=2,
     chain_to = dma_video_ctrl.channel
     )
 
@@ -165,7 +154,7 @@ ctrl_intensity = dma_intensity.pack_ctrl(
     size=0,
     inc_read = True,
     inc_write=False,
-    treq_sel=16,
+    treq_sel=3,
     chain_to = dma_intensity_ctrl.channel
     )
 
